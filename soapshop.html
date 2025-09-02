@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Moss Soap Shop (M.O.S.S. — Most Organic Soap Shop)</title>
+  <meta name="description" content="Moss Soap Shop — natural, eco‑friendly bars for athletes and everyday people. Freshness-first formulas, small-batch, cruelty‑free." />
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="favicon.ico">
+  <style>
+    :root{
+      --bg:#f6fbf7; --ink:#102016; --muted:#5d7a66; --brand:#3a8b57; --brand2:#77c09b; --card:#ffffff; --shadow:0 10px 30px rgba(16,32,22,.08);
+      --radius:16px;
+    }
+    @media (prefers-color-scheme: dark){
+      :root{ --bg:#0e1712; --ink:#ecfff3; --muted:#97b4a0; --card:#0f1a14; --shadow:0 10px 30px rgba(0,0,0,.35) }
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:
+      radial-gradient(1200px 500px at -5% -10%, rgba(119,192,155,.15), transparent 40%),
+      radial-gradient(1000px 500px at 105% 110%, rgba(58,139,87,.15), transparent 40%),
+      var(--bg); color:var(--ink); -webkit-font-smoothing:antialiased}
+    a{color:inherit}
+    .container{max-width:1200px;margin:0 auto;padding:20px}
+    header{position:sticky;top:0;z-index:10;background:linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,.4));backdrop-filter:blur(8px);border-bottom:1px solid rgba(16,32,22,.05)}
+    @media (prefers-color-scheme: dark){ header{ background:linear-gradient(180deg, rgba(15,26,20,.7), rgba(15,26,20,.3)); border-bottom-color:rgba(255,255,255,.06) } }
+    .nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:800}
+    .logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;color:#04150b;font-size:26px;box-shadow:var(--shadow)}
+    .nav a.btn{padding:10px 14px;border-radius:12px;border:1px solid rgba(16,32,22,.08);background:rgba(255,255,255,.5)}
+    @media (prefers-color-scheme: dark){ .nav a.btn{ background:rgba(255,255,255,.04); border-color:rgba(255,255,255,.08) } }
+    .btn-primary{background:linear-gradient(135deg,var(--brand),var(--brand2));border:none;color:#04150b}
+    .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:center}
+    .card{background:var(--card);border-radius:var(--radius);padding:18px;border:1px solid rgba(16,32,22,.06);box-shadow:var(--shadow)}
+    .headline{font-size:34px;line-height:1.1;margin:0 0 8px}
+    .muted{color:var(--muted)}
+    .grid{display:grid;gap:14px}
+    .products{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .prod{border-radius:14px;padding:12px;border:1px solid rgba(16,32,22,.06);background:linear-gradient(180deg,#ffffff,#f7fbf8)}
+    @media (prefers-color-scheme: dark){ .prod{ background:linear-gradient(180deg,#12231a,#0f1a14) } }
+    .row{display:flex;align-items:center;gap:8px}
+    select,input[type="number"],input[type="email"],input[type="text"]{padding:10px;border-radius:10px;border:1px solid rgba(16,32,22,.12);background:transparent}
+    .pill{padding:6px 10px;border-radius:999px;background:rgba(58,139,87,.15)}
+    .cart{position:sticky;top:86px}
+    .cart-list{max-height:280px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+    .cart-item{display:flex;justify-content:space-between;gap:8px;padding:10px;border-radius:12px;background:rgba(58,139,87,.06);border:1px solid rgba(16,32,22,.06)}
+    .total{display:flex;justify-content:space-between;gap:12px;font-weight:800}
+    .notice{font-size:13px}
+    .small{font-size:13px}
+    .section{margin-top:28px}
+    .policy h3{margin:8px 0}
+    .policy p, .policy li{color:var(--muted);line-height:1.6}
+    .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .placeholder{height:180px;border-radius:14px;background:repeating-linear-gradient(45deg, rgba(58,139,87,.12), rgba(58,139,87,.12) 10px, rgba(16,32,22,.06) 10px, rgba(16,32,22,.06) 20px);display:flex;align-items:center;justify-content:center;color:var(--muted);text-align:center;padding:10px}
+    @media (max-width:980px){ .hero{grid-template-columns:1fr} .products{grid-template-columns:repeat(2,1fr)} }
+    @media (max-width:640px){ .products{grid-template-columns:1fr} .gallery{grid-template-columns:1fr} }
+  </style>
+  
+  <!-- Stripe for cards + Cash App Pay (client). Add your publishable key in JS -->
+  <script src="https://js.stripe.com/v3/"></script>
+  <!-- PayPal (includes Venmo when enabled in PayPal account settings) -->
+  <script src="https://www.paypal.com/sdk/js?client-id=REPLACE_WITH_YOUR_PAYPAL_CLIENT_ID&currency=USD&intent=capture&enable-funding=venmo"></script>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">M</div>
+        <div>
+          <div style="font-size:18px">Moss Soap Shop <span class="muted" style="font-weight:600">— M.O.S.S. (Most Organic Soap Shop)</span></div>
+          <div class="small muted">Natural · Eco‑friendly · Athlete & looksmaxer focused</div>
+        </div>
+      </div>
+      <nav class="row" style="flex-wrap:wrap">
+        <a class="btn" href="#shop">Shop</a>
+        <a class="btn" href="#subscribe">Subscribe</a>
+        <a class="btn" href="#impact">Impact</a>
+        <a class="btn" href="#testimonials">Reviews</a>
+        <a class="btn" href="#faq">FAQ</a>
+        <a class="btn btn-primary" href="#checkout">Checkout</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="card">
+        <h1 class="headline">Crafted for the mat. Ready for everyday life.</h1>
+        <p class="muted">Small‑batch bars, made at home with precision. Clean, simple ingredients focused on freshness and comfort. 2.6 oz average weight per bar (about a month of use). Samples are 1/6 of a bar.</p>
+        <div class="row" style="margin-top:10px">
+          <a class="btn btn-primary" href="#shop">Shop Bars</a>
+          <a class="btn" href="#subscribe">$5.99/mo — 3 samples + looks/health guide</a>
+        </div>
+        <p class="notice muted" style="margin-top:8px">Results vary. Our soaps are cosmetics for cleansing and freshness — not medical products. See disclaimers below.</p>
+      </div>
+      <aside class="card">
+        <div class="gallery">
+          <div class="placeholder">[Hero Image — Leafy, green & white aesthetic, bar & packaging flatlay]</div>
+          <div class="placeholder">[Athlete post‑training shower / locker room vibe photo]</div>
+          <div class="placeholder">[Eco‑friendly packaging + recyclable mailer photo]</div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- SHOP -->
+    <section id="shop" class="section">
+      <h2>Shop Moss Bars</h2>
+      <p class="muted small">Pricing rules: 1 bar = $4.99 · 2 bars = $8.99 total · 3+ bars: we add one free sample to your cart · Scent add‑on: +$1/bar for Vanilla or Mint · Samples: $1.99 each. All USD.</p>
+      <div class="grid" style="grid-template-columns:2fr 1fr; gap:14px">
+        <div class="grid">
+          <div class="prod card">
+            <h3>Custom Bar</h3>
+            <p class="muted small">Choose skin type and scent.</p>
+            <div class="row">
+              <label class="small" style="min-width:110px">Skin type</label>
+              <select id="skinType">
+                <option value="normal">Normal</option>
+                <option value="sensitive">Sensitive</option>
+                <option value="dry">Dry</option>
+                <option value="oily">Oily</option>
+              </select>
+            </div>
+            <div class="row" style="margin-top:6px">
+              <label class="small" style="min-width:110px">Scent</label>
+              <select id="scent">
+                <option value="unscented" data-surcharge="0">Unscented (+$0)</option>
+                <option value="vanilla" data-surcharge="1">Vanilla (+$1/bar)</option>
+                <option value="mint" data-surcharge="1">Mint (+$1/bar)</option>
+              </select>
+            </div>
+            <div class="row" style="margin-top:6px">
+              <label class="small" style="min-width:110px">Quantity</label>
+              <input id="qty" type="number" min="1" value="1" style="width:100px">
+            </div>
+            <div class="row" style="margin-top:10px">
+              <button class="btn btn-primary" id="addBar">Add Bar(s)</button>
+              <button class="btn" id="addSample">Add Sample ($1.99)</button>
+            </div>
+          </div>
+
+          <div class="prod card">
+            <h3>Gallery — Product & Lifestyle</h3>
+            <div class="gallery">
+              <div class="placeholder">[Close‑up of bar texture + leaf accents]</div>
+              <div class="placeholder">[Handmade process at home (sanitary setup)]</div>
+              <div class="placeholder">[Grappler tying belt / heading to practice]</div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="card cart" id="cartCard">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong>Your Cart</strong>
+            <button class="btn" id="clearCart">Clear</button>
+          </div>
+          <div class="cart-list" id="cartList"><div class="muted small">Cart is empty.</div></div>
+          <div class="small muted" style="margin-top:6px">Orders over $30 in soap get <strong>50% off shipping</strong>. Shipping is buyer‑paid otherwise.</div>
+          <div class="total" style="margin-top:10px"><div>Subtotal</div><div id="subtotal">$0.00</div></div>
+          <div class="total small"><div>Estimated Shipping</div><div id="shipping">$0.00</div></div>
+          <div class="total"><div>Total</div><div id="grand">$0.00</div></div>
+          <a class="btn btn-primary" href="#checkout" style="margin-top:10px;display:block;text-align:center">Proceed to Checkout</a>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SUBSCRIPTION -->
+    <section id="subscribe" class="section card">
+      <h2>Subscription — $5.99 / month</h2>
+      <p class="muted">Get <strong>3 samples of your choice</strong> every month plus a <strong>Looks & Health guide</strong>. Cancel anytime.</p>
+      <div class="row" style="flex-wrap:wrap;gap:10px">
+        <select id="subSample1">
+          <option value="normal">Normal</option><option value="sensitive">Sensitive</option><option value="dry">Dry</option><option value="oily">Oily</option>
+        </select>
+        <select id="subSample2">
+          <option value="normal">Normal</option><option value="sensitive">Sensitive</option><option value="dry">Dry</option><option value="oily">Oily</option>
+        </select>
+        <select id="subSample3">
+          <option value="normal">Normal</option><option value="sensitive">Sensitive</option><option value="dry">Dry</option><option value="oily">Oily</option>
+        </select>
+        <select id="subScent">
+          <option value="unscented">Unscented</option><option value="vanilla">Vanilla (+$1/bar)</option><option value="mint">Mint (+$1/bar)</option>
+        </select>
+        <button class="btn btn-primary" id="addSubscription">Add Subscription ($5.99/mo)</button>
+      </div>
+      <div class="muted small" style="margin-top:8px">Note: Subscription ships monthly. Scent surcharge applies per bar if Vanilla or Mint is selected.<br>Subscription terms below.</div>
+    </section>
+
+    <!-- CHECKOUT -->
+    <section id="checkout" class="section">
+      <div class="grid" style="grid-template-columns:1.3fr .7fr;gap:14px">
+        <div class="card">
+          <h2>Checkout</h2>
+          <p class="muted small">Pay securely with your preferred method. We do not store card details.</p>
+
+          <div class="grid" style="grid-template-columns:1fr;gap:12px">
+            <div class="card">
+              <h3 style="margin-top:0">Pay with Card (Visa/Mastercard) or Cash App Pay (via Stripe)</h3>
+              <form id="payment-form">
+                <div class="row">
+                  <input id="custName" placeholder="Full name" required style="flex:1">
+                  <input id="custEmail" type="email" placeholder="Email" required style="flex:1">
+                </div>
+                <div id="payment-element" style="margin-top:10px"></div>
+                <button class="btn btn-primary" id="payNow" type="button" style="margin-top:10px">Pay Now</button>
+                <div id="payMsg" class="small muted" style="margin-top:8px"></div>
+              </form>
+              <div class="notice small">Requires a backend endpoint to create a Stripe PaymentIntent. See code comments for a minimal Node/Express server.</div>
+            </div>
+
+            <div class="card">
+              <h3 style="margin-top:0">Pay with PayPal / Venmo</h3>
+              <div id="paypal-buttons"></div>
+              <div class="notice small">Enable Venmo in your PayPal account; the button will appear for eligible users. This also requires a server to create orders/capture depending on your flow.</div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="card">
+          <h3 style="margin-top:0">Order Summary</h3>
+          <div id="summaryList" class="cart-list" style="max-height:360px"></div>
+          <div class="total" style="margin-top:10px"><div>Subtotal</div><div id="sumSubtotal">$0.00</div></div>
+          <div class="total small"><div>Shipping</div><div id="sumShipping">$0.00</div></div>
+          <div class="total"><div>Total</div><div id="sumGrand">$0.00</div></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- IMPACT -->
+    <section id="impact" class="section card">
+      <h2>Impact — Clean access for all</h2>
+      <p class="muted">As Moss grows, we plan to allocate a portion of profits to provide soap to people who don’t have consistent access to hygiene. This page will track donations and partnerships as they launch.</p>
+      <div class="gallery">
+        <div class="placeholder">[Community donation photo placeholder]</div>
+        <div class="placeholder">[Eco‑friendly sourcing graphic]</div>
+        <div class="placeholder">[Volunteer day image]</div>
+      </div>
+    </section>
+
+    <!-- TESTIMONIALS -->
+    <section id="testimonials" class="section card">
+      <h2>What people say</h2>
+      <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:12px">
+        <div class="card">
+          <div class="placeholder" style="height:120px">[Friend #1 headshot or action photo]</div>
+          <blockquote class="muted">“_____ (quote about freshness/feel)”</blockquote>
+          <div class="small">— _____, athlete</div>
+        </div>
+        <div class="card">
+          <div class="placeholder" style="height:120px">[Friend #2 headshot or action photo]</div>
+          <blockquote class="muted">“_____ (quote about scent/comfort)”</blockquote>
+          <div class="small">— _____, grappler</div>
+        </div>
+        <div class="card">
+          <div class="placeholder" style="height:120px">[Friend #3 headshot or action photo]</div>
+          <blockquote class="muted">“_____ (quote about confidence/clean feel)”</blockquote>
+          <div class="small">— _____, looksmaxer</div>
+        </div>
+      </div>
+      <p class="small muted" style="margin-top:8px">Testimonials reflect individual opinions. Results vary.</p>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section card">
+      <h2>FAQ</h2>
+      <details><summary><strong>What are the ingredients?</strong></summary><p class="muted">Natural, simple ingredients crafted as eco‑friendly as possible. Exact ingredient lists provided on product labels. Handmade in small batches at home with care.</p></details>
+      <details><summary><strong>Will this fix acne or prevent infections?</strong></summary><p class="muted">Our soaps are cosmetics for cleansing and freshness. They are not intended to diagnose, treat, cure, or prevent any disease or infection. For medical concerns, consult a healthcare professional.</p></details>
+      <details><summary><strong>How long does a bar last?</strong></summary><p class="muted">About a month with typical use (approx. 2.6 oz per bar). Samples are about 1/6 of a bar.</p></details>
+      <details><summary><strong>Shipping?</strong></summary><p class="muted">Buyer pays shipping. Orders over $30 in soap get 50% off shipping. We ship from the U.S. and can ship internationally (rates vary).</p></details>
+      <details><summary><strong>Returns?</strong></summary><p class="muted">If you experience irritation or any issue, email/DM with details and photos. We’ll provide a full refund and review the batch. See policy below.</p></details>
+      <details><summary><strong>Socials & contact?</strong></summary><p class="muted">Instagram/TikTok/YouTube: <strong>@mosssoapshop</strong> · Email: <a href="mailto:mosssoapshop@gmail.com">mosssoapshop@gmail.com</a></p></details>
+    </section>
+
+    <!-- POLICIES & DISCLAIMERS -->
+    <section id="policies" class="section policy">
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:14px">
+        <div class="card">
+          <h3>Refund & Return Policy</h3>
+          <p>We want you to love Moss. If you experience irritation or are unhappy for any reason:</p>
+          <ul>
+            <li>Contact: <a href="mailto:mosssoapshop@gmail.com">mosssoapshop@gmail.com</a> (include order #, photos, and description).</li>
+            <li>We’ll provide a <strong>full refund</strong> for the product price. If an issue is found, we’ll review and improve the batch process.</li>
+            <li>For non‑defective returns: unopened items within 30 days may be refunded (shipping not included).</li>
+          </ul>
+          <p class="small muted">This policy does not limit any rights you may have under applicable law.</p>
+        </div>
+        <div class="card">
+          <h3>Shipping Policy</h3>
+          <ul>
+            <li>Buyer pays shipping; <strong>50% off shipping</strong> when your soap subtotal exceeds <strong>$30</strong>.</li>
+            <li>Orders ship from the U.S.; international shipping available (rates & duties vary).</li>
+            <li>Processing time: typically 1–3 business days for in‑stock items.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Privacy Policy</h3>
+          <p>We only collect data needed to process orders, customer support, and marketing (if you opt‑in). Payment info is handled by Stripe/PayPal and never stored on our servers.</p>
+          <ul>
+            <li>Data we collect: name, email, shipping address; optional marketing preferences.</li>
+            <li>Data processors: Stripe, PayPal (and their sub‑processors).</li>
+            <li>Contact us to access or delete your data: <a href="mailto:mosssoapshop@gmail.com">mosssoapshop@gmail.com</a>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Terms of Service</h3>
+          <ul>
+            <li>All prices in USD; offers subject to change.</li>
+            <li>Cosmetic products for cleansing; not medical devices or drugs.</li>
+            <li>By ordering, you agree to our Refund/Shipping/Subscription terms.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Subscription Terms</h3>
+          <ul>
+            <li>$5.99/month for 3 samples + digital guide; renews monthly until canceled.</li>
+            <li>Change or cancel anytime before the renewal date to avoid the next charge.</li>
+            <li>Shipping for subscriptions is calculated at checkout; discounts may apply per current promos.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Disclaimers</h3>
+          <ul>
+            <li>Not medical advice. Moss soaps do not diagnose, treat, cure, or prevent any disease or infection (including acne or staph).</li>
+            <li>Results vary. Statements reflect customer opinions or founder experience.</li>
+            <li>If irritation occurs, discontinue use and contact us; consult a clinician if needed.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer class="section" style="border-top:1px solid rgba(16,32,22,.06);padding-top:16px">
+      <div class="row" style="justify-content:space-between;flex-wrap:wrap">
+        <div class="row" style="gap:10px;align-items:center">
+          <div class="logo" aria-hidden="true">M</div>
+          <div>
+            <div style="font-weight:800">Moss Soap Shop</div>
+            <div class="small muted">© <span id="year"></span> Moss Soap Shop</div>
+          </div>
+        </div>
+        <div class="row" style="gap:10px">
+          <a class="pill" href="https://instagram.com/mosssoapshop" target="_blank" rel="noopener">Instagram</a>
+          <a class="pill" href="https://tiktok.com/@mosssoapshop" target="_blank" rel="noopener">TikTok</a>
+          <a class="pill" href="https://youtube.com/@mosssoapshop" target="_blank" rel="noopener">YouTube</a>
+          <a class="pill" href="mailto:mosssoapshop@gmail.com">Email</a>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+<script>
+  /*************************************************
+   * BUSINESS RULES (from your brief)
+   *************************************************/
+  const BASE_BAR_PRICE = 4.99;           // 1 bar
+  const TWO_BAR_BUNDLE = 8.99;           // 2 bars total
+  const SAMPLE_PRICE = 1.99;             // per sample
+  const SCENT_UPCHARGE = 1.00;           // per bar if vanilla or mint
+  const FREE_SAMPLE_THRESHOLD = 3;       // bars
+  const SHIPPING_BASE = 6.00;            // example base shipping (change per your carrier)
+  const SHIPPING_HALF_OFF_SUBTOTAL = 30; // if soap subtotal > $30 => 50% off shipping
+
+  // State
+  let cart = []; // items: {id, kind:'bar'|'sample'|'sub', type, scent, qty, unit, subtotal, free}
+
+  // Elements
+  const cartList = document.getElementById('cartList');
+  const subtotalEl = document.getElementById('subtotal');
+  const shippingEl = document.getElementById('shipping');
+  const grandEl = document.getElementById('grand');
+  const summaryList = document.getElementById('summaryList');
+  const sumSubtotal = document.getElementById('sumSubtotal');
+  const sumShipping = document.getElementById('sumShipping');
+  const sumGrand = document.getElementById('sumGrand');
+
+  const byId = id => document.getElementById(id);
+  const money = n => '$' + (Math.round(n*100)/100).toFixed(2);
+
+  // Add items
+  byId('addBar').addEventListener('click', ()=>{
+    const type = byId('skinType').value;
+    const scent = byId('scent').value;
+    const qty = Math.max(1, parseInt(byId('qty').value||'1',10));
+    addBars(type, scent, qty);
+  });
+  byId('addSample').addEventListener('click', ()=>{
+    const type = byId('skinType').value; // sample matches current type selection
+    const scent = byId('scent').value;
+    addSample(type, scent);
+  });
+  byId('clearCart').addEventListener('click', ()=>{ if(confirm('Clear cart?')) { cart=[]; render(); }});
+
+  function addBars(type, scent, qty){
+    // Calculate bars price respecting 1=4.99, 2=8.99, 3+=qty*4.99; add scent upcharge per bar for vanilla/mint
+    let barTotal = 0;
+    if(qty === 1){ barTotal = BASE_BAR_PRICE; }
+    else if(qty === 2){ barTotal = TWO_BAR_BUNDLE; }
+    else { barTotal = qty * BASE_BAR_PRICE; }
+    const scentUp = (scent==='unscented'?0:SCENT_UPCHARGE) * qty;
+    const subtotal = barTotal + scentUp;
+
+    cart.push({ id:'bar-'+Date.now(), kind:'bar', type, scent, qty, unit: subtotal/qty, subtotal });
+
+    // Free sample once if total bars in cart >= 3 and no free sample yet
+    const totalBarsInCart = cart.filter(i=>i.kind==='bar').reduce((s,i)=>s+i.qty,0);
+    const hasFree = cart.some(i=>i.kind==='sample' && i.free);
+    if(totalBarsInCart >= FREE_SAMPLE_THRESHOLD && !hasFree){
+      cart.push({ id:'free-sample-'+Date.now(), kind:'sample', type:'any', scent:'unscented', qty:1, unit:0, subtotal:0, free:true });
+    }
+    render();
+  }
+  function addSample(type, scent){
+    const price = SAMPLE_PRICE + (scent==='unscented'?0:SCENT_UPCHARGE);
+    cart.push({ id:'sample-'+Date.now(), kind:'sample', type, scent, qty:1, unit:price, subtotal:price });
+    render();
+  }
+
+  function calcShipping(soapSubtotal){
+    if(soapSubtotal <= 0) return 0;
+    let ship = SHIPPING_BASE; // replace with live rates later
+    if(soapSubtotal > SHIPPING_HALF_OFF_SUBTOTAL) ship = ship / 2;
+    return ship;
+  }
+
+  function render(){
+    // left cart
+    cartList.innerHTML = '';
+    if(cart.length===0){ cartList.innerHTML = '<div class="muted small">Cart is empty.</div>'; }
+    cart.forEach(item=>{
+      const row = document.createElement('div');
+      row.className = 'cart-item';
+      const title = item.kind==='bar' ? `${cap(item.type)} bar` : (item.free? 'Free sample':'Sample');
+      const meta = item.kind==='bar' ? `${cap(item.scent)} · Qty ${item.qty}` : `${cap(item.type)} · ${cap(item.scent)}`;
+      row.innerHTML = `
+        <div style="flex:1">
+          <div style="font-weight:700">${title}</div>
+          <div class="small muted">${meta}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-weight:800">${money(item.subtotal)}</div>
+          <button class="btn small" data-remove="${item.id}" style="margin-top:6px">Remove</button>
+        </div>`;
+      cartList.appendChild(row);
+    });
+    cartList.querySelectorAll('[data-remove]').forEach(b=> b.addEventListener('click', (e)=>{ const id=e.currentTarget.getAttribute('data-remove'); cart = cart.filter(i=>i.id!==id); render(); }));
+
+    // totals
+    const soapSubtotal = cart.filter(i=>i.kind!=='sub').reduce((s,i)=>s + i.subtotal, 0);
+    const shipping = calcShipping(soapSubtotal);
+    const grand = soapSubtotal + shipping;
+    subtotalEl.textContent = money(soapSubtotal);
+    shippingEl.textContent = money(shipping);
+    grandEl.textContent = money(grand);
+
+    // summary (checkout)
+    summaryList.innerHTML = '';
+    cart.forEach(item=>{
+      const row = document.createElement('div');
+      row.className = 'cart-item';
+      const label = item.kind==='bar' ? `${cap(item.type)} bar · ${cap(item.scent)} · x${item.qty}` : (item.free? 'Free sample' : `Sample · ${cap(item.type)} · ${cap(item.scent)}`);
+      row.innerHTML = `<div>${label}</div><div>${money(item.subtotal)}</div>`;
+      summaryList.appendChild(row);
+    });
+    sumSubtotal.textContent = money(soapSubtotal);
+    sumShipping.textContent = money(shipping);
+    sumGrand.textContent = money(grand);
+    localStorage.setItem('moss_cart_v2', JSON.stringify(cart));
+  }
+
+  function cap(s){ return (s||'').charAt(0).toUpperCase()+ (s||'').slice(1) }
+  (function restore(){ try{ const d=JSON.parse(localStorage.getItem('moss_cart_v2')||'[]'); if(Array.isArray(d)){ cart=d; render(); } }catch(e){} })();
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  /*************************************************
+   * PAYMENTS — Stripe + PayPal buttons (client‑side)
+   * You MUST provide backend endpoints. Stubs below.
+   *************************************************/
+  const STRIPE_PUBLISHABLE_KEY = 'pk_test_REPLACE_WITH_YOUR_STRIPE_PUBLISHABLE_KEY';
+  let stripe, elements;
+
+  async function createPaymentIntent(){
+    // sum up grand total (in cents)
+    const soapSubtotal = cart.filter(i=>i.kind!=='sub').reduce((s,i)=>s+i.subtotal,0);
+    const shipping = calcShipping(soapSubtotal);
+    const total = Math.round((soapSubtotal + shipping)*100);
+    const email = document.getElementById('custEmail').value || '';
+    // POST to your server
+    const resp = await fetch('/api/create-payment-intent', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ amount: total, currency: 'usd', receipt_email: email })
+    });
+    const data = await resp.json();
+    if(!data.clientSecret) throw new Error(data.error||'No clientSecret');
+    return data.clientSecret;
+  }
+
+  async function initStripe(){
+    const msg = document.getElementById('payMsg');
+    if(!STRIPE_PUBLISHABLE_KEY || STRIPE_PUBLISHABLE_KEY.includes('REPLACE_')){
+      msg.textContent = 'Add your Stripe publishable key to enable card/Cash App Pay.';
+      return;
+    }
+    stripe = Stripe(STRIPE_PUBLISHABLE_KEY, { apiVersion: '2022-11-15' });
+  }
+  initStripe();
+
+  document.getElementById('payNow').addEventListener('click', async ()=>{
+    const msg = document.getElementById('payMsg');
+    msg.textContent = 'Preparing payment…';
+    try{
+      const clientSecret = await createPaymentIntent();
+      if(!elements){
+        elements = stripe.elements({ clientSecret });
+        const paymentElement = elements.create('payment');
+        document.getElementById('payment-element').innerHTML = '';
+        paymentElement.mount('#payment-element');
+      }
+      const { error } = await stripe.confirmPayment({ elements, confirmParams: { return_url: window.location.href + '#checkout' } });
+      if(error){ msg.textContent = error.message || 'Payment failed.'; }
+      else { msg.textContent = 'Payment processing…'; }
+    }catch(err){ msg.textContent = err.message || String(err); }
+  });
+
+  // PayPal + Venmo Buttons — requires PayPal client-id in script and server capture/validate
+  if(window.paypal){
+    paypal.Buttons({
+      style: { layout:'vertical', shape:'pill' },
+      createOrder: function(data, actions){
+        // Server call is recommended; here we do a quick client calc and pass to server
+        return fetch('/api/paypal/create-order', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ items: cart })
+        }).then(res=>res.json()).then(d=> d.id );
+      },
+      onApprove: function(data, actions){
+        return fetch('/api/paypal/capture-order', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ orderID: data.orderID })
+        }).then(res=>res.json()).then(function(details){
+          alert('Payment completed via PayPal/Venmo. Thank you!');
+          cart = []; render();
+        });
+      }
+    }).render('#paypal-buttons');
+  }
+
+  /*************************************************
+   * BACKEND STUBS (for your developer)
+   * Example Node/Express endpoints:
+   *
+   * const express = require('express');
+   * const app = express();
+   * const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+   * const paypalSdk = require('@paypal/checkout-server-sdk');
+   * // ... configure PayPal environment with client ID/secret
+   * app.use(express.json());
+   *
+   * app.post('/api/create-payment-intent', async (req,res)=>{
+   *   try{
+   *     const {amount, currency, receipt_email} = req.body; // cents
+   *     const pi = await stripe.paymentIntents.create({ amount, currency, receipt_email, automatic_payment_methods:{enabled:true} });
+   *     res.send({clientSecret: pi.client_secret});
+   *   }catch(e){ res.status(400).send({error:e.message}); }
+   * });
+   *
+   * app.post('/api/paypal/create-order', async (req,res)=>{
+   *   // compute total on server from items to avoid tampering
+   *   const total =  req.body.items.reduce((s,i)=> s + i.subtotal, 0); // validate!
+   *   const request = new paypalSdk.orders.OrdersCreateRequest();
+   *   request.requestBody({ intent:'CAPTURE', purchase_units:[{ amount:{ currency_code:'USD', value: total.toFixed(2) } }] });
+   *   const order = await payPalClient.execute(request);
+   *   res.send({ id: order.result.id });
+   * });
+   *
+   * app.post('/api/paypal/capture-order', async (req,res)=>{
+   *   const request = new paypalSdk.orders.OrdersCaptureRequest(req.body.orderID);
+   *   request.requestBody({});
+   *   const capture = await payPalClient.execute(request);
+   *   res.send(capture.result);
+   * });
+   *
+   * app.listen(4242);
+   *************************************************/
+</script>
+</body>
+</html>
